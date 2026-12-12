@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مكتب Al7wy</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1210;--p:#101915;--l:#1e2b25;--gold:#c9a227;--g:#0e9b52;--t:#ede9df}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--t);font-family:Cairo,sans-serif;display:flex;flex-direction:column;align-items:center;padding:10px;min-height:100vh}
+h1{font-size:1.05rem;color:var(--gold)}
+a{color:var(--g);font-size:.8rem;text-decoration:none}
+#bar{display:flex;gap:8px;align-items:center;font-size:.8rem;margin:6px 0}
+button{font-family:inherit;cursor:pointer;background:var(--p);color:var(--t);border:1px solid var(--l);border-radius:8px;padding:7px 11px;font-size:.8rem}
+canvas{image-rendering:pixelated;border:2px solid var(--l);border-radius:6px;touch-action:manipulation}
+#dlg{width:100%;max-width:420px;background:var(--p);border:1px solid var(--gold);border-radius:12px;padding:12px;margin-top:8px}
+#dlg p{margin:6px 0 10px;font-size:.9rem}#db{display:flex;flex-wrap:wrap;gap:6px}
+#log{width:100%;max-width:420px;font-size:.78rem;color:#9fb0a8;margin-top:8px;min-height:60px}
+</style></head><body>
+<h1>🏢 مكتب Al7wy</h1><a href="https://hwyanyzyd0-star.github.io/music-playlist-v2/">← للبلايليست</a>
+<div id="bar"><span id="ph"></span><button id="sw">تبديل الوقت</button></div>
+<canvas id="cv"></canvas>
+<div id="dlg" hidden><b id="dn"></b> <small id="dr"></small><p id="dt"></p><div id="db"></div></div>
+<div id="log"></div>
+<script>
+const W=180,H=230,cv=document.getElementById('cv'),g=cv.getContext('2d');
+cv.width=W;cv.height=H;
+const S=Math.max(1,Math.floor(Math.min((innerWidth-20)/W,(innerHeight-300)/H)));
+cv.style.width=W*S+'px';cv.style.height=H*S+'px';
+const R=(c,x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),w,h)};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+/* ---------- static background ---------- */
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;const b=bg.getContext('2d');
+const T=(x0,y0,x1,y1,s,c1,c2)=>{for(let y=y0;y<y1;y+=s)for(let x=x0;x<x1;x+=s)R(b,x,y,Math.min(s,x1-x),Math.min(s,y1-y),(((x-x0)+(y-y0))/s)%2?c1:c2)};
+T(0,36,W,H,8,'#2d4649','#294043');
+R(b,0,0,W,36,'#d8d0ba');R(b,0,30,W,6,'#a89f86');R(b,0,36,W,2,'#6f6853');
+[8,72,136].forEach(x=>{R(b,x,12,34,18,'#5b4a34');R(b,x+2,14,30,14,'#86c8ea');R(b,x+2,14,30,5,'#a9dcf2');R(b,x+16,14,2,14,'#5b4a34');R(b,x+5,17,6,2,'#fff');R(b,x+21,21,7,2,'#fff')});
+R(b,62,1,56,9,'#c9a227');R(b,63,2,54,7,'#0b6e4f');b.fillStyle='#f2d36b';b.font='bold 7px monospace';b.textAlign='center';b.fillText('AL7WY',90,8);
+T(4,40,80,98,6,'#8a6240','#7f5a39');T(96,40,176,98,8,'#d2cab4','#c0b79f');
+['#9fd3e6'].forEach(k=>{R(b,4,98,30,2,k);R(b,46,98,34,2,k);R(b,80,40,2,60,k);R(b,94,40,2,60,k);R(b,96,98,38,2,k);R(b,146,98,30,2,k)});
+R(b,8,42,18,10,'#f2efe6');b.fillStyle='#333';b.font='bold 6px monospace';b.fillText('HR',17,50);
+R(b,66,52,8,6,'#7a4a2a');R(b,64,44,12,9,'#2f8f4e');R(b,68,41,4,5,'#3faf62');
+R(b,100,44,72,10,'#8b6b4a');R(b,100,44,72,3,'#b08a5d');R(b,148,36,12,16,'#2b2b2b');R(b,150,40,8,4,'#e85d3a');R(b,152,46,4,5,'#eee');
+R(b,164,58,10,28,'#cfd8dc');R(b,164,70,10,1,'#8a9a9f');R(b,112,76,24,10,'#6b4a2e');R(b,112,76,24,3,'#8c6540');R(b,108,84,6,4,'#c0392b');R(b,134,84,6,4,'#c0392b');
+R(b,10,174,160,52,'#3a2f4a');R(b,12,176,156,48,'#463a58');R(b,18,188,46,7,'#a34a4a');R(b,18,194,46,12,'#8a3b3b');R(b,112,180,40,22,'#111');R(b,114,182,36,18,'#12385c');R(b,128,202,8,3,'#111');
+/* ---------- people ---------- */
+const L={
+'ليلى':{news:['راجعت جدول الفريق وكل شي ماشي تمام','المشروع صار فيه نظام أكواد سرية وجوائز'],idea:['اقتراحي: يوم راحة للفريق لما نخلص كل ميزة','نسوي لوحة شكر لما ينجز أحد شي'],need:['نحتاج نباتات أكثر بالمكاتب، تفرق بالمزاج','نبي زاوية قراءة صغيرة للفريق'],chat:['تعبانة بس القهوة تدبّر','لازم نتابع الكل بكرة']},
+'سعد':{news:['شغال على تحسين المشغل وتنظيف الكود','القوائم السرية صارت تقبل إضافة أغاني'],idea:['نضيف زر نسخ رابط جنب كل أغنية','نسوي وضع تجريبي للأكواد'],need:['كرسي أريح، ظهري يعورني','شاحن زيادة للمكتب'],chat:['ما صدقت وصل الفراغ','بس نخلص هالتعديل ونرتاح']},
+'نورة':{news:['جهزت ألوان جديدة للمشغل','أصمم أيقونة للموقع بالأخضر والذهبي'],idea:['ثيم صحراوي دافئ للمشغل','حركات أنعم للأزرار'],need:['شاشة أكبر للتصميم','لوحات تزيّن الحيط'],chat:['الألوان أخذت وقتي اليوم','أبي عصير بارد!']},
+'فهد':{news:['فحصت الموقع على الجوال ولقيت ملاحظات','الكونامي كود لازم يتجرب أكثر'],idea:['نختبر كل ميزة قبل الرفع','نكتب قائمة اختبار ثابتة'],need:['ماكينة قهوة ثانية بالمكتب!','وقت أكثر للعب بالـ7sP 😄'],chat:['لقيت خطأ صغير وصلحته','الـ7sP حقي بطاريته ممتازة']}};
+const mk=(n,r,desk,o)=>Object.assign({n,r,desk,seat:{x:desk[0]+14,y:desk[1]+3},x:desk[0]+14,y:desk[1]+3,path:[],mode:'sit',after:'sit',a:Math.random()*9,d:0,wait:0,delay:0,bub:null,busy:false},o);
+const E=[
+mk('ليلى','مديرة الموارد البشرية',[26,64],{hat:'hijab',hc:'#5b3a6b',skin:'#e0ac86',sh:'#c04b6a',sd:'#8e3350',pn:'#3b3b4f'}),
+mk('سعد','مطوّر الواجهات',[8,140],{hat:'hair',hc:'#2a1d14',skin:'#c68b5f',sh:'#2f7dd1',sd:'#235a99',pn:'#2e3440'}),
+mk('نورة','مصممة',[70,140],{hat:'hijab',hc:'#1f6f5c',skin:'#e0ac86',sh:'#e0a030',sd:'#a87820',pn:'#3b3b4f'}),
+mk('فهد','مراجع الأخطاء',[132,140],{hat:'ghutra',skin:'#b97a50',sh:'#f2efe6',sd:'#cfc9b8',pn:'#f2efe6',thobe:1,portable:1})];
+const tc=document.createElement('canvas');tc.width=22;tc.height=26;const t=tc.getContext('2d');
+const oc=document.createElement('canvas');oc.width=22;oc.height=26;const o=oc.getContext('2d');
+function sprite(e,walk,seat){
+ t.clearRect(0,0,22,26);const x=11,y=23,f=walk?Math.floor(e.a*6)%2:0;
+ if(!seat){ if(e.thobe)R(t,x-4,y-9,8,9,e.pn); else{R(t,x-3,y-5,2,5-f,e.pn);R(t,x+1,y-5,2,4+f,e.pn);R(t,x-3,y-f-1,2,1,'#222');R(t,x+1,y+f-2,2,1,'#222')}}
+ const bh=seat?9:(e.thobe?11:6);R(t,x-4,y-11,8,bh,e.sh);R(t,x+2,y-11,2,bh,e.sd);
+ const ar=walk?(f?1:-1):(seat&&Math.floor(e.a*8)%2?1:0);R(t,x-5,y-10+ar,1,5,e.sd);R(t,x+4,y-10-ar,1,5,e.sd);
+ R(t,x-3,y-16,6,5,e.skin);
+ if(e.hat==='hair'){R(t,x-3,y-17,6,2,e.hc);R(t,x-3,y-16,1,2,e.hc)}
+ if(e.hat==='hijab'){R(t,x-4,y-17,8,3,e.hc);R(t,x-4,y-15,1,8,e.hc);R(t,x+3,y-15,1,8,e.hc)}
+ if(e.hat==='ghutra'){R(t,x-4,y-17,8,3,'#f4f1e8');R(t,x-4,y-15,1,6,'#f4f1e8');R(t,x+3,y-15,1,6,'#f4f1e8');R(t,x-3,y-18,6,1,'#222')}
+ const ex=e.d>0?1:e.d<0?-1:0;R(t,x-2+ex,y-14,1,1,'#111');R(t,x+1+ex,y-14,1,1,'#111');
+}
+function char(e){
+ const seated=e.mode==='sit'||e.mode==='play';
+ if(seated)R(g,e.x-5,e.y-14,10,11,'#3a3f4a');else R(g,e.x-4,e.y-1,8,2,'rgba(0,0,0,.28)');
+ sprite(e,e.mode==='walk',seated);
+ o.clearRect(0,0,22,26);o.globalCompositeOperation='source-over';o.drawImage(tc,0,0);o.globalCompositeOperation='source-in';o.fillStyle='#17110d';o.fillRect(0,0,22,26);o.globalCompositeOperation='source-over';
+ const px=Math.round(e.x)-11,py=Math.round(e.y)-23;
+ [[-1,0],[1,0],[0,-1],[0,1]].forEach(d=>g.drawImage(oc,px+d[0],py+d[1]));g.drawImage(tc,px,py);
+}
+function desk(e){
+ const[dx,dy]=e.desk,work=ph==='work'&&e.mode==='sit',flick=Math.floor(e.a*3)%2;
+ R(g,dx+2,dy+14,3,7,'#5a3d22');R(g,dx+35,dy+14,3,7,'#5a3d22');R(g,dx,dy,40,14,'#a9794a');R(g,dx,dy,40,2,'#c79a6a');R(g,dx,dy+10,40,4,'#7d5632');
+ R(g,dx+26,dy-9,12,10,'#1b1b1b');R(g,dx+27,dy-8,10,7,work?(flick?'#4fc3f7':'#81d4fa'):'#2b4a5c');R(g,dx+31,dy+1,2,2,'#1b1b1b');R(g,dx+6,dy+5,14,3,'#cfd3d6');
+ if(e.portable){R(g,dx+3,dy+1,9,6,'#2b2f55');R(g,dx+4,dy+2,7,4,e.mode==='play'?(flick?'#7cf0ff':'#ffd36b'):'#3a6a8a')}
+}
+/* ---------- routing ---------- */
+const up=p=>p.y<100?[[p.x<90?40:140,p.y],[p.x<90?40:140,112]]:p.y>166?[[59,p.y],[59,112]]:p.y>124?[[p.x,112]]:[];
+const route=(a,c)=>[...up(a),...up(c).reverse(),[c.x,c.y]];
+const SPOTS=[[118,64],[146,66],[122,94],[150,90],[34,218],[84,204],[100,222],[160,206],[59,112],[121,112]];
+let ph='work',pt=0;const DUR={work:45,break:35};
+function setPhase(p){ph=p;pt=0;E.forEach(e=>{e.delay=Math.random()*3;if(p==='work'){e.after='sit';e.path=route(e,e.seat)}else{e.after='idle';const s=rnd(SPOTS);e.path=route(e,{x:s[0],y:s[1]})}})}
+function nextSpot(e){
+ if(e.portable&&e.mode!=='play'&&Math.random()<.35){e.after='play';e.path=route(e,e.seat);return}
+ const s=rnd(SPOTS);e.after='idle';e.path=route(e,{x:s[0],y:s[1]});
+}
+function say(e,m){e.bub={s:m,t:3};if(m==='💬'||m==='🎮'){const l=document.getElementById('log');l.innerHTML=`<div>${e.n}: ${e.mode==='play'?'🎮 يلعب بالـ7sP':rnd(L[e.n].chat)}</div>`+l.innerHTML.split('</div>').slice(0,3).join('</div>')+(l.innerHTML?'</div>':'')}}
+function arrive(e){
+ if(e.after==='sit'){e.mode='sit';e.d=0}
+ else if(e.after==='play'){e.mode='play';e.d=0;e.wait=5+Math.random()*4;say(e,'🎮')}
+ else{e.mode='idle';e.wait=2+Math.random()*4;if(Math.random()<.6)say(e,e.y<100&&e.x>96?'☕':'💬')}
+}
+function update(dt){
+ pt+=dt;if(pt>DUR[ph])setPhase(ph==='work'?'break':'work');
+ E.forEach(e=>{
+  if(e.bub){e.bub.t-=dt;if(e.bub.t<=0)e.bub=null}
+  if(e.busy)return;e.a+=dt;
+  if(e.delay>0){e.delay-=dt;return}
+  if(e.path.length){
+   const p=e.path[0],dx=p[0]-e.x,dy=p[1]-e.y,d=Math.hypot(dx,dy),st=30*dt;
+   if(Math.abs(dx)>.5)e.d=dx>0?1:-1;e.mode='walk';
+   if(d<=st){e.x=p[0];e.y=p[1];e.path.shift();if(!e.path.length)arrive(e)}else{e.x+=dx/d*st;e.y+=dy/d*st}
+   return}
+  if(e.mode==='idle'||e.mode==='play'){e.wait-=dt;if(e.wait<=0)nextSpot(e)}
+ });
+}
+function render(tm){
+ g.drawImage(bg,0,0);const k=Math.floor(tm*2)%4;
+ R(g,116+k*8,184+(k*5)%9,8,8,'#f2c14e');R(g,140-k*6,190,6,6,'#e85d3a');
+ const it=[];
+ E.forEach(e=>{it.push({k:e.desk[1]+14,f:()=>desk(e)});it.push({k:(e.mode==='sit'||e.mode==='play')?e.desk[1]+3:e.y,f:()=>char(e)})});
+ it.sort((a,c)=>a.k-c.k).forEach(i=>i.f());
+ g.font='9px sans-serif';g.textAlign='center';E.forEach(e=>{if(e.bub)g.fillText(e.bub.s,e.x,e.y-26)});
+}
+/* ---------- menu ---------- */
+let cur=null;const $=i=>document.getElementById(i);
+const TOP=[['أخبار العمل','news'],['أفكار','idea'],['كيف حالك وحال الموظفين','mood'],['احتياجات','need'],['خروج','x']];
+function openMenu(e){cur=e;e.busy=true;e.d=0;$('dn').textContent=e.n;$('dr').textContent='— '+e.r;$('dt').textContent='هلا فيك يا رئيس 👋 وش تحب؟';
+ $('db').innerHTML='';TOP.forEach(([n,k])=>{const x=document.createElement('button');x.textContent=n;x.onclick=()=>choose(k);$('db').appendChild(x)});$('dlg').hidden=false}
+function choose(k){
+ if(k==='x'){cur.busy=false;cur=null;$('dlg').hidden=true;return}
+ const m=ph==='work'?['شغل وتركيز، الحمدلله والفريق كله تمام','مشغول شوي بس مرتاح، والفريق بخير']:['مرتاح بالفراغ ☕ والفريق يسولف','أسولف مع الشباب وأرتاح، الكل تمام'];
+ $('dt').textContent=rnd(k==='mood'?m:L[cur.n][k]);
+}
+cv.addEventListener('pointerdown',ev=>{
+ const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/S,y=(ev.clientY-r.top)/S;
+ if(cur){cur.busy=false;$('dlg').hidden=true;cur=null}
+ const h=E.find(e=>Math.abs(x-e.x)<=8&&y>e.y-22&&y<e.y+5);if(h)openMenu(h);
+});
+$('sw').onclick=()=>setPhase(ph==='work'?'break':'work');
+setInterval(()=>{$('ph').textContent=(ph==='work'?'🕘 وقت العمل':'☕ وقت الفراغ')+' · '+Math.max(0,Math.ceil(DUR[ph]-pt))+'ث'},500);
+let last=0;(function loop(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;update(dt);render(ts/1000);requestAnimationFrame(loop)})(0);
+</script></body></html>
