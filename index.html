@@ -15,11 +15,12 @@ canvas{image-rendering:pixelated;border:2px solid var(--l);border-radius:6px;tou
 #dlg{width:100%;max-width:420px;background:var(--p);border:1px solid var(--gold);border-radius:12px;padding:12px;margin-top:8px}
 #dlg p{margin:6px 0 10px;font-size:.9rem}#db{display:flex;flex-wrap:wrap;gap:6px}
 #log{width:100%;max-width:420px;font-size:.78rem;color:#9fb0a8;margin-top:8px;min-height:60px}
+#fr{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#fr input{flex:1;min-width:140px;background:#0b1210;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:7px;font-family:inherit}
 </style></head><body>
 <h1>🏢 مكتب Al7wy</h1><a href="https://hwyanyzyd0-star.github.io/music-playlist-v2/">← للبلايليست</a>
 <div id="bar"><span id="ph"></span><button id="sw">تبديل الوقت</button></div>
 <canvas id="cv"></canvas>
-<div id="dlg" hidden><b id="dn"></b> <small id="dr"></small><p id="dt"></p><div id="db"></div></div>
+<div id="dlg" hidden><b id="dn"></b> <small id="dr"></small><p id="dt"></p><div id="db"></div><div id="fr"><input id="ai" placeholder="اكتب له كلام..."><button id="snd">إرسال</button><button id="ann" hidden>📢 إعلان للفريق</button></div></div>
 <div id="log"></div>
 <script>
 const W=180,H=230,cv=document.getElementById('cv'),g=cv.getContext('2d');
@@ -91,7 +92,7 @@ function nextSpot(e){
  if(e.portable&&e.mode!=='play'&&Math.random()<.35){e.after='play';e.path=route(e,e.seat);return}
  const s=rnd(SPOTS);e.after='idle';e.path=route(e,{x:s[0],y:s[1]});
 }
-function say(e,m){e.bub={s:m,t:3};if(m==='💬'||m==='🎮'){const l=document.getElementById('log');l.innerHTML=`<div>${e.n}: ${e.mode==='play'?'🎮 يلعب بالـ7sP':rnd(L[e.n].chat)}</div>`+l.innerHTML.split('</div>').slice(0,3).join('</div>')+(l.innerHTML?'</div>':'')}}
+function say(e,m,txt){e.bub={s:m,t:3};if(m==='💬'||m==='🎮'){const l=document.getElementById('log');const line=txt||(e.mode==='play'?'🎮 يلعب بالـ7sP':rnd(L[e.n].chat));l.innerHTML=`<div>${e.n}: ${line.replace(/</g,'&lt;')}</div>`+l.innerHTML.split('</div>').slice(0,3).join('</div>')+(l.innerHTML?'</div>':'')}}
 function arrive(e){
  if(e.after==='sit'){e.mode='sit';e.d=0}
  else if(e.after==='play'){e.mode='play';e.d=0;e.wait=5+Math.random()*4;say(e,'🎮')}
@@ -123,12 +124,32 @@ function render(tm){
 let cur=null;const $=i=>document.getElementById(i);
 const TOP=[['أخبار العمل','news'],['أفكار','idea'],['كيف حالك وحال الموظفين','mood'],['احتياجات','need'],['خروج','x']];
 function openMenu(e){cur=e;e.busy=true;e.d=0;$('dn').textContent=e.n;$('dr').textContent='— '+e.r;$('dt').textContent='هلا فيك يا رئيس 👋 وش تحب؟';
- $('db').innerHTML='';TOP.forEach(([n,k])=>{const x=document.createElement('button');x.textContent=n;x.onclick=()=>choose(k);$('db').appendChild(x)});$('dlg').hidden=false}
-function choose(k){
+ $('db').innerHTML='';TOP.forEach(([n,k])=>{const x=document.createElement('button');x.textContent=n;x.onclick=()=>choose(k);$('db').appendChild(x)});$('ann').hidden=e.n!=='ليلى';$('dlg').hidden=false}
+const AI_URL='https://al7wy-office-ai.hwyanyzyd0.workers.dev/';
+const CTX='معلومة: شركة Al7wy مشروعها موقع بلايليست يوتيوب فيه أكواد سرية وجوائز، ولعبة المكتب هذي. ';
+const Q={news:'أعطني آخر أخبار شغلك بجملتين.',idea:'اقترح علي فكرة وحدة تخص شغلك.',mood:'كيف حالك وحال الفريق؟',need:'وش تحتاج أنت أو الفريق بالمكتب؟'};
+async function ask(e,msg){
+ const c=new AbortController(),to=setTimeout(()=>c.abort(),12000);
+ try{const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({employee:e.n,message:CTX+'الوقت الحالي: '+(ph==='work'?'دوام':'فراغ')+'. '+msg}),signal:c.signal});
+  const j=await r.json();return (j.reply||'').trim()}catch(x){return ''}finally{clearTimeout(to)}}
+async function choose(k){
  if(k==='x'){cur.busy=false;cur=null;$('dlg').hidden=true;return}
+ const e=cur;$('dt').textContent='...يفكر';
  const m=ph==='work'?['شغل وتركيز، الحمدلله والفريق كله تمام','مشغول شوي بس مرتاح، والفريق بخير']:['مرتاح بالفراغ ☕ والفريق يسولف','أسولف مع الشباب وأرتاح، الكل تمام'];
- $('dt').textContent=rnd(k==='mood'?m:L[cur.n][k]);
+ let t=await ask(e,Q[k]);if(!t)t=rnd(k==='mood'?m:L[e.n][k]);
+ if(cur===e)$('dt').textContent=t;
 }
+async function sendFree(){
+ const v=$('ai').value.trim();if(!v||!cur)return;const e=cur;$('ai').value='';$('dt').textContent='...يفكر';
+ const t=await ask(e,'الرئيس زيد يقول لك: '+v);if(cur===e)$('dt').textContent=t||'ما وصلني الرد، جرّب مرة ثانية 🙂';
+}
+async function announce(){
+ const v=$('ai').value.trim();if(!v||!cur)return;const e=cur;$('ai').value='';$('dt').textContent='...يفكر';
+ const t=await ask(e,'الرئيس زيد طلب منك تبلّغين الفريق بهالخبر: '+v+'. ردّي عليه وأخبريه إنك بلّغتهم.');
+ if(cur===e)$('dt').textContent=t||'تمام، بأبلّغهم 👍';
+ E.filter(x=>x!==e).forEach(async(x,i)=>{await new Promise(r=>setTimeout(r,1500*(i+1)));const a=await ask(x,'ليلى نقلت لك خبر من الرئيس زيد: '+v+'. علّق عليه بجملة وحدة.');say(x,'💬',a||rnd(L[x.n].chat))});
+}
+$('snd').onclick=sendFree;$('ann').onclick=announce;
 cv.addEventListener('pointerdown',ev=>{
  const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/S,y=(ev.clientY-r.top)/S;
  if(cur){cur.busy=false;$('dlg').hidden=true;cur=null}
